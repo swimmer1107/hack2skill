@@ -1,14 +1,62 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Globe, Target, Zap, ChevronRight, Check, 
   MessageSquare, Send, X, Landmark, Cpu, 
-  Database, UserCheck, ShieldCheck, Flag,
-  ChevronDown
+  Database, UserCheck, ShieldCheck, Flag
 } from 'lucide-react';
 
+// --- Types ---
+interface TierTranslations {
+  national: string;
+  state: string;
+  local: string;
+  natDesc: string;
+  stateDesc: string;
+  localDesc: string;
+}
+
+interface ProcessStep {
+  title: string;
+  label: string;
+  detail: string;
+  time: string;
+}
+
+interface EligibilityTranslations {
+  title: string;
+  items: string[];
+  eligible: string;
+  notYet: string;
+}
+
+interface TechnicalTranslations {
+  title: string;
+  evm: string;
+  ballot: string;
+  vvpat: string;
+  desc: string;
+}
+
+interface TranslationContent {
+  tagline: string;
+  forEvery: string;
+  subtitle: string;
+  getStarted: string;
+  manifesto: string;
+  tiers: TierTranslations;
+  process: ProcessStep[];
+  eligibility: EligibilityTranslations;
+  technical: TechnicalTranslations;
+  footer: string;
+}
+
+interface Translations {
+  [key: string]: TranslationContent;
+}
+
 // --- Translations ---
-const translations = {
+const translations: Translations = {
   en: {
     tagline: "The New Standard of Elections",
     forEvery: "For Every Indian",
@@ -61,7 +109,7 @@ const translations = {
       state: "राज्य",
       local: "स्थानीय",
       natDesc: "भारत का सर्वोच्च विधायी निकाय। 543 सीटें। हर 5 साल में।",
-      stateDesc: "क्षेत्रीय शक्ति केंद्र जो स्थानीय कानून और व्यवस्था को आकार देते हैं।",
+      stateDesc: "क्षेत्रীয় शक्ति केंद्र जो स्थानीय कानून और व्यवस्था को आकार देते हैं।",
       localDesc: "लोकतंत्र की जड़। प्रत्यक्ष सामुदायिक शासन।"
     },
     process: [
@@ -173,7 +221,6 @@ const translations = {
     },
     footer: "கட்சி சார்பற்றது. கல்வி சார்ந்தது. ஒவ்வொரு இந்தியருக்கும்."
   }
-  // Bengali, Tamil, Telugu, Marathi, Punjabi would follow the same pattern...
 };
 
 const App = () => {
@@ -189,7 +236,7 @@ const App = () => {
 
   const t = translations[lang] || translations.en;
 
-  const toggleCheck = (index) => {
+  const toggleCheck = (index: number) => {
     const newChecklist = [...checklist];
     newChecklist[index] = !newChecklist[index];
     setChecklist(newChecklist);
@@ -202,8 +249,7 @@ const App = () => {
     setMessages([...messages, { role: 'user', text: inputValue }]);
     setInputValue('');
     
-    // Simple language-aware bot response
-    const botReplies = {
+    const botReplies: Record<string, string> = {
       en: "I am ElectionGuide AI. I am here to guide you through the election process. 🗳️",
       hi: "मैं इलेक्शनगाइड AI हूँ। मैं चुनाव प्रक्रिया में आपका मार्गदर्शन करने के लिए यहाँ हूँ। 🗳️",
       bn: "আমি ইলেকশনগাইড AI। আমি আপনাকে নির্বাচনী প্রক্রিয়ার মাধ্যমে পথ দেখাতে এখানে আছি। 🗳️",
@@ -241,7 +287,7 @@ const App = () => {
               className={`lang-pill ${lang === l ? 'active' : ''}`}
               onClick={() => setLang(l)}
             >
-              {l === 'en' ? 'EN' : l === 'hi' ? 'हिंदी' : l === 'bn' ? 'বাংলা' : l === 'ta' ? 'தமிழ்' : l === 'te' ? 'తెలుగు' : l === 'mr' ? 'मराठी' : 'ਪੰਜਾਬੀ'}
+              {l === 'en' ? 'EN' : l === 'hi' ? 'हिंदी' : l === 'bn' ? 'বাংলা' : l === 'ta' ? 'தமிழ்' : l === 'te' ? 'తెలుగు' : l === 'mr' ? 'मராঠी' : 'ਪੰਜਾਬੀ'}
             </button>
           ))}
         </div>
@@ -310,7 +356,7 @@ const App = () => {
       <section className="timeline-section">
         <div className="timeline-visual">
           <div className="tier-label">PIPELINE</div>
-          {t.process.map((step, i) => (
+          {t.process.map((step: ProcessStep, i: number) => (
             <div 
               key={i} 
               className={`step-item ${i < activeStep ? 'done' : i === activeStep ? 'active' : ''}`}
@@ -343,7 +389,7 @@ const App = () => {
           <h3 style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <UserCheck color="var(--color-green)" /> {t.eligibility.title}
           </h3>
-          {t.eligibility.items.map((item, i) => (
+          {t.eligibility.items.map((item: string, i: number) => (
             <div key={i} className="check-item" onClick={() => toggleCheck(i)}>
               <div className={`checkbox ${checklist[i] ? 'checked' : ''}`}>
                 {checklist[i] && <Check size={16} color="white" />}
